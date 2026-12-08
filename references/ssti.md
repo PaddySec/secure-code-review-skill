@@ -1,20 +1,20 @@
 # Server-side template injection
 
-Determine who controls template source and what the executing engine exposes. Inspect context objects, callable helpers, loaders, class/method access and resource limits. HTML escaping addresses browser output, not server-side template execution.
+Start when content editing becomes template editing, or when ordinary data is processed as template source. Inspect what the author can express and what the executing environment exposes.
 
-| Scenario | Problem to check |
+| Easy-to-miss situation | Questions to ask of the change |
 | --- | --- |
-| SSTI-01 | Tenant email templates run in an ordinary Jinja environment with application configuration or privileged helpers. |
-| SSTI-02 | FreeMarker reports expose Java services, entities with capabilities, methods or class resolution to template authors. |
-| SSTI-03 | Uploaded Word/docxtpl templates gain server capabilities through the renderer or worker context. |
-| SSTI-04 | Customer page layouts are compiled as trusted EJS or equivalent executable server templates. |
-| SSTI-05 | User values become template source during a second render, including values loaded from storage. |
-| SSTI-06 | Localized titles or footers use ERB/general template execution for what should be limited placeholder data. |
-| SSTI-07 | User-controlled includes/inheritance can load internal, cross-tenant or arbitrary file templates. |
-| SSTI-08 | Custom pricing helpers expose broad service, network or customer-data capabilities despite a template sandbox. |
-| SSTI-09 | Preview uses a more privileged renderer or context than the restricted export path. |
-| SSTI-10 | Saved templates gain additional capabilities when a privileged scheduled worker renders them. |
+| A developer-owned email template becomes customer-editable | Is the same privileged engine/context reused despite the change in who controls the source? |
+| Report layouts gain loops and expressions | Are full services, entities or methods exposed where the template only needs data? |
+| Uploaded documents contain placeholders | Does file-format validation overlook the template language executed inside the document? What can the rendering worker expose? |
+| Page themes become tenant-editable | Does the theme engine execute general server code rather than just the limited layout behavior the feature needs? |
+| A rendered result is rendered again | Can a value inserted in the first pass become executable template syntax in the second, including stored values? |
+| Titles or translations gain a few variables | Is a full interpreter used for a small placeholder feature, expanding author permissions unintentionally? |
+| Users can select or include template fragments | Are fragment names interpreted as paths? Can includes/inheritance reach internal or other-tenant templates? |
+| A sandboxed template gains convenient helpers | Do the helpers expose network, customer data or privileged service calls beyond the nominal sandbox boundary? |
+| A fast preview is added beside an existing exporter | Does preview use a different, more permissive engine or context than the final render? |
+| Saved templates run later in a scheduled job | Does persistence make them appear trusted, and does the worker have more authority than the author? |
 
-Distinguish ordinary values passed to trusted templates from user-authored source. For intentionally editable templates, inspect the actual restricted capabilities rather than treating all template expressions as defects. Report the reachable server data or operation; a browser alert alone is not SSTI evidence.
+Distinguish template source from variables passed to a trusted template. Inspect loader permissions, object/callable access and resource limits on the actual execution path. HTML escaping does not establish a server execution boundary. Report the reachable capability or data, not just the presence of a template expression.
 
 References: [OWASP SSTI](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Template_Injection_Prevention_Cheat_Sheet.html), [Jinja sandbox](https://jinja.palletsprojects.com/en/stable/sandbox/).

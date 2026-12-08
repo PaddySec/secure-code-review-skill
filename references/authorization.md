@@ -1,22 +1,20 @@
 # Authorization
 
-For each changed access path, identify the trusted principal, requested action, target resource, tenant and relevant time. Inspect the project's actual permission policy and its enforcement. A logged-in user, hidden button or hard-to-guess ID does not establish object authorization.
+Start when an object becomes accessible through a new operation or data path. Identify the trusted principal, action, resource, tenant and applicable policy at the point of access.
 
-| Scenario | Problem to check |
+| Easy-to-miss situation | Questions to ask of the change |
 | --- | --- |
-| AUTH-01 | Detail lookup validates login but not ticket/workspace membership, including replies and notification links. |
-| AUTH-02 | Edit/delete operations omit action-specific roles or target ownership, including cleanup side effects. |
-| AUTH-03 | Profile JSON or a reused read serializer allows role, workspace or system-field overwrite. |
-| AUTH-04 | An authorized project ID is combined with a foreign file ID without parent-child binding. |
-| AUTH-05 | GraphQL/bulk operations validate only some IDs or use a loader/mutation path that ignores per-object authority. |
-| AUTH-06 | Ordinary membership is treated as authority to invite users, alter roles or cancel invitations. |
-| AUTH-07 | Download signing accepts arbitrary attachment IDs/object keys without checking access before URL issuance. |
-| AUTH-08 | Queued exports lose actor/tenant scope or expose status/results after access is revoked under the product's policy. |
-| AUTH-09 | WebSocket handshake authentication permits arbitrary room joins or continued unauthorized delivery. |
-| AUTH-10 | Cache keys or cache-hit paths omit tenant/role scope and expose another user's response. |
+| A scoped list gains a detail-by-ID endpoint | Does the detail lookup retain the list's ownership/tenant restriction, including nested data? |
+| Read access gains edit or delete actions | Is membership mistaken for permission to mutate? Are action-specific roles checked before related side effects? |
+| A read-response JSON object is reused for updates | Can role, workspace, owner or other system fields be overwritten along with ordinary profile fields? |
+| A route includes both parent and child IDs | Is the child actually bound to the authorized parent, or looked up independently? |
+| Single-object operations become batches | Is every object authorized, or only the first/current-page object? Do loaders or partial-result paths skip the check? |
+| A hidden management button gains an API | Does the backend enforce management privileges and target-tenant membership independently of the UI? |
+| File access moves to signed download URLs | Is access checked before signing, or can any authenticated user exchange a foreign ID/key for a usable URL? |
+| A request becomes an asynchronous job | Does actor/tenant scope survive queueing? Who can inspect results, and what happens when permissions change under the existing policy? |
+| HTTP behavior gains a realtime subscription | Is only the handshake authenticated? Are joins, reconnections and continued delivery tied to actual membership? |
+| Authorized responses gain caching | Do keys and cache hits preserve tenant and role scope, or can privileged/other-tenant data be reused for the next caller? |
 
-Inspect the relevant data access and side effects, not only the controller guard. Check batch members, child relationships, role-dependent fields, signed links, asynchronous results and cache behavior where the changes reach them. Use existing fixtures/results when available; do not modify data or permissions to conduct this review.
-
-Report the missing principal/action/resource relationship and the concrete data or operation exposed. Do not label an ID as vulnerable merely because it is predictable when authorization is actually enforced.
+Trace to the actual lookup, mutation, signing, delivery or cache return. Knowing an ID is not authorization, but a predictable ID alone is not a defect if access is enforced. Report the missing relationship and concrete unauthorized data or operation using existing evidence; do not change data or permissions to conduct the review.
 
 Reference: [OWASP authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).

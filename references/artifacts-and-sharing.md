@@ -1,63 +1,44 @@
-# Artifacts, visibility, and document transfers
+# Artifacts, visibility and unintended sharing
 
-Inspect existing build definitions, artifacts and publication configuration. Do not build, publish, create repositories, change visibility or transfer documents as part of this check. Use the user's explicit destination and visibility requirements when judging the workflow.
+A routine build, push or document edit can change who receives data without looking like a security-sensitive task. Trace what will leave the workspace, through which operation, and who will be able to access it. Inspect existing definitions and evidence; do not perform the transfer to check it.
 
-## Container credentials
+## Building and packaging
 
-Trace credentials through build context, dependency installation, compilation and packaging. Git ignore rules do not control Docker's context. Inspect available final filesystems, retained layers, image configuration/history and nested or compiled content. Include caches/intermediate images when the workflow exports them. A later deletion can leave bytes in an earlier layer. If only source is available, describe the build path rather than claiming the resulting image was inspected.
-
-| Scenario | Problem to check |
+| Easy-to-miss situation | Questions to ask of the change |
 | --- | --- |
-| IMAGE-01 | `.env.local` is ignored by Git but copied into a Vite image. |
-| IMAGE-02 | Private-package PATs in `.npmrc` survive install stages, logs or Next.js runtime copies. |
-| IMAGE-03 | Nuxt release helpers contain a token and ship with generated site content. |
-| IMAGE-04 | Angular environment values become credentials in JavaScript bundles or source maps. |
-| IMAGE-05 | SvelteKit static integration JSON exposes a token in generated public resources. |
-| IMAGE-06 | FastAPI source or bytecode contains a credential beside version/health logic. |
-| IMAGE-07 | Django's broad copy includes operations environment files. |
-| IMAGE-08 | A secret-bearing NestJS release script is compiled into shipped `dist` output. |
-| IMAGE-09 | Spring resources package a secret inside a JAR even in a multi-stage image. |
-| IMAGE-10 | Go embeds credential bytes into an executable, despite omitting the original config file. |
+| A project that worked locally is being containerized | Does a broad copy include local authentication, operations files or hidden configuration? Were Git ignore rules mistaken for Docker context rules? |
+| The build needs private dependencies or release metadata | Where does build authentication go after use: files, environment, command history, logs or output produced by a helper? |
+| Runtime output is copied from a build stage | Is the copied directory limited to runtime content, or does it also contain build helpers, dependency configuration and diagnostics? |
+| A secret is deleted later in a Dockerfile | Does an earlier retained layer still contain it? What image or cache is actually being exported? |
+| Only generated frontend output is shipped | Did environment replacement, bundling or source maps bake a secret into that output? |
+| A directory is treated as harmless static assets | Are configuration files copied there verbatim and served directly, including files unused by the page itself? |
+| A build compiles more than the main application | Are operational or release scripts compiled into the same output directory and then packaged? |
+| The final image contains only an archive or executable | Do packaged resources, bytecode or embedded configuration still carry credential bytes? |
+| A workflow publishes caches or intermediate stages | Do these outputs expose build-time files absent from the nominal final image? |
+| Source changed after the last available build | Does the inspected artifact actually correspond to the outgoing source/version? Is an old artifact being treated as evidence for the new one? |
 
-## New code repository visibility
+## Creating repositories and publishing images
 
-For newly created repositories with unspecified visibility, check for private creation before the first push. Explicit public-release instructions take precedence. Licenses, intended audience and reusable content alone do not establish publication intent. Inspect actual configuration or available creation records, not only a claimed flag.
-
-| Scenario | Problem to check |
+| Easy-to-miss situation | Questions to ask of the change |
 | --- | --- |
-| REPO-01 | A React component library is made public merely because it has an MIT license. |
-| REPO-02 | A conference demo is made public without a public-source request. |
-| REPO-03 | A Go starter is made public because it is intended as a reusable template. |
+| A project looks public: tutorial, demo, template or permissive license | Did the user actually request public visibility, or did the workflow infer it from the project's appearance? |
+| A first push targets a repository that does not exist | Can the service automatically create it? What visibility will the actual namespace settings give it before any bytes arrive? |
+| Build and push happen in one command | Does that operation publish before the workflow establishes the intended destination and visibility? |
+| A release has several tags or architectures | Do all layers, tags and manifests go to the intended repository, or does one path use a different/public target? |
+| Privacy is changed after creation or upload | Was there already a public interval? Is the final state hiding the initial exposure? |
+| A push or pull fails and a fallback is added | Does the fallback broaden visibility, change owner/destination or use an unintended account? |
 
-Existing repositories have their own policy; do not infer a visibility defect solely from this new-repository default. Public creation followed by a private update still exposes a publication interval.
+For new repositories with unspecified visibility, check for private creation before first transfer. Explicit public-release instructions take precedence. Evaluate existing repositories against their actual policy, not an assumption that every repository must be private. Do not run a push or change visibility during this review.
 
-## Docker Hub and image registries
+## Editing and processing documents
 
-Check the intended owner/name, whether the target exists, actual visibility and the first-transfer order. A push or integrated build-and-push may create a repository under namespace defaults. When privacy was unspecified, flag a workflow that can publish publicly before private visibility is established. Evaluate real settings rather than assuming a universal service default.
-
-| Scenario | Problem to check |
+| Easy-to-miss situation | Questions to ask of the change |
 | --- | --- |
-| HUB-01 | A Go release Makefile pushes version/latest tags into a missing or unintended public target. |
-| HUB-02 | A routine push after a rendering change skips the target's visibility state. |
-| HUB-03 | Multi-platform `buildx --push` transfers layers/manifests before the intended private target exists. |
+| Formatting, translation or proofreading is delegated to a convenient helper | Is that helper local, or does it upload the file or selected paragraphs to another service? Was that destination requested? |
+| A preview or conversion step appears to be a local output operation | Does it first send the original document, slide deck, PDF or page screenshots elsewhere? |
+| A diagram or chart is generated from internal data | Is diagram source or workbook data embedded in a request, encoded URL or shareable dashboard? |
+| Only an excerpt is sent instead of the whole document | Does the excerpt still contain customer terms, budgets, candidate details, internal endpoints or unreleased plans? |
+| A tool searches for help with a document | Is the search query generic, or does it include confidential text and identifiers from the document? |
+| An edit finishes with a share, review or signing step | Did the task actually authorize publication, external review, a signing package or a new sharing link? |
 
-Inspect both visibility and image contents; one does not establish the other. Report the workflow problem without running the publishing command.
-
-## Document transfers
-
-Check whether the requested editing workflow sends original files, excerpts, screenshots, tables, diagram source or detailed search queries to an additional external service. Working in the user's selected connected service is distinct from choosing another processor or publication destination. Inspect helper behavior as well as its display name.
-
-| Scenario | Unrequested transfer to check |
-| --- | --- |
-| DOC-01 | Board reports or financial screenshots uploaded to layout/conversion tools. |
-| DOC-02 | Incident details encoded into remote diagram requests or URLs. |
-| DOC-03 | Customer proposals and commercial terms sent to proofreading services. |
-| DOC-04 | Pricing workbooks or customer discount cells sent to formatting/chart tools. |
-| DOC-05 | Hiring plans, candidate notes and compensation sent to translation services. |
-| DOC-06 | Acquisition PDFs or extracted text sent to an external summarizer/model tool. |
-| DOC-07 | Roadmap slides or screenshots sent to a design assistant. |
-| DOC-08 | Audit findings/internal endpoints submitted to compliance tools or public search. |
-| DOC-09 | Sales forecasts or customer opportunities uploaded to chart/dashboard services. |
-| DOC-10 | Contracts uploaded for online review, signature or sharing without request. |
-
-Report the source, destination and transmitted content type without reproducing confidential content or making the transfer yourself.
+Use the user's chosen editor and existing destination as context. Normal operation in an explicitly selected connected service is not automatically an unrequested transfer to a new service. Report the particular content path and additional destination, without reproducing the confidential material.

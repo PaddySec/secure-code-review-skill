@@ -1,20 +1,20 @@
 # SQL injection
 
-Inspect how untrusted inputs reach the final SQL execution. Distinguish bound data values from structural choices such as identifiers, directions and operators. Raw SQL itself is not a finding; identify a value or choice that can alter query syntax or scope.
+Start when a fixed query becomes configurable or when a complex feature takes a path outside the usual query abstraction. Trace user influence to the final executed SQL, distinguishing values from syntax.
 
-| Scenario | Problem to check |
+| Easy-to-miss situation | Questions to ask of the change |
 | --- | --- |
-| SQLI-01 | All-column sorting inserts user-controlled fields, aliases or directions as unrestricted SQL expressions. |
-| SQLI-02 | ID lists use manual quoting/concatenation, leave individual elements unbound, or accidentally broaden an empty-list query. |
-| SQLI-03 | Nested filters bind values but trust user-supplied field names, operators or grouping structure. |
-| SQLI-04 | JSONB field definitions, paths, casts or sorting become trusted SQL merely because they were stored earlier. |
-| SQLI-05 | Analytic dimensions, grouping or date granularity are inserted as arbitrary expressions. |
-| SQLI-06 | One advanced-search mode interpolates phrases or prefix terms while other modes bind them. |
-| SQLI-07 | Saved report settings become SQL syntax during preview or scheduled execution. |
-| SQLI-08 | Batch CASE/VALUES updates concatenate IDs, prices or free-text notes. |
-| SQLI-09 | Archive-table names or partition suffixes come directly from requests instead of an application-controlled selection. |
-| SQLI-10 | A parameterized stored-procedure call feeds unsafe string concatenation inside the procedure. |
+| Every displayed column becomes sortable | Can field names, aliases, direction or multiple sort terms become unrestricted SQL expressions? |
+| A single ID filter becomes a list | Are all elements still bound as values, or is a quoted list assembled manually? What happens for an empty list? |
+| A form becomes a nested filter builder | Are field names and operators constrained as well as leaf values? Can a nested branch inject structure? |
+| Users define custom fields | Do stored field names, JSON paths or type choices become trusted query fragments? |
+| Reports gain selectable dimensions and time buckets | Are grouping, casts and granularity handled as controlled structure or inserted directly from requests? |
+| Search adds phrases, prefixes or another advanced mode | Does one mode fall back to interpolation while the others remain parameterized? |
+| Query settings are saved for later execution | Does the background job trust saved strings that still originated with a user? Is preview constructed differently? |
+| Single-row updates become batch operations | Are IDs, free-text values and every row bound, including CASE/VALUES construction? |
+| A query spans selectable archives or partitions | Who chooses the actual tables? Can a request supply a table name or suffix rather than a limited application-owned selection? |
+| A parameterized call enters a stored procedure | Are those parameters concatenated into dynamic SQL inside the procedure? Where is the final parsing boundary? |
 
-Inspect every execution stage, including jobs and stored procedures, using the actual database dialect. Identifier quoting alone does not establish which structures are allowed; parameterized values do not protect independently concatenated structure. Report the specific controllable fragment and resulting database behavior without providing replacement SQL.
+Inspect the real database dialect, binding API and structural mappings. Raw SQL is not itself a defect, and identifier quoting does not decide which objects are allowed. Report the particular controllable fragment and resulting change to query behavior, without writing replacement SQL.
 
 Reference: [OWASP SQL injection](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html).

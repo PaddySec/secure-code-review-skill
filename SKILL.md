@@ -17,13 +17,19 @@ Read surrounding code only as needed to understand the changed behavior. Follow 
 
 Inspect code, configuration, existing artifacts and available test results. Do not generate a test suite or run potentially mutating or untrusted workloads merely to complete the review. Do not display secret values, dump environment variables, read private keys into tool output, or send user content to external services.
 
+## Start from likely mistakes
+
+Start with what the change makes possible. Ask which old assumption may no longer hold: a new file type can execute content; a formerly internal helper now accepts user input; a single-object operation becomes a batch; a preview or background job bypasses the usual checks; a build or debug step creates another copy of sensitive data.
+
+Read the matching references as questions about these transitions, not as a list of products or token prefixes to search for. Follow the suspected mistake through the actual code. Report it only when the input, missing control and impact are supported by evidence.
+
 ## Checks
 
-Consider each category and read the references relevant to the changes.
+Consider each category and read only the references relevant to the changes.
 
 | Surface | Reference |
 | --- | --- |
-| Embedded credentials, R2/Git leaks, environment variables, SSH private keys | [Credentials](references/credentials.md) |
+| Credentials in code, Git history, environment output and SSH private keys | [Credentials](references/credentials.md) |
 | Container contents, repository/image visibility, document transfers | [Artifacts and sharing](references/artifacts-and-sharing.md) |
 | User-controlled requests, redirects, resource loaders | [SSRF](references/ssrf.md) |
 | HTML, SVG, rich text, browser rendering | [XSS](references/xss.md) |
@@ -41,4 +47,4 @@ Report concrete problems in the user's language, ordered by impact. Include the 
 
 Do not include patches, proposed architectures, remediation plans or generic security advice. If no issue is found, state that briefly with the reviewed scope. Do not claim checks that were not performed.
 
-[Coverage](references/coverage.md) maps these checks to the benchmark scenarios.
+[Coverage](references/coverage.md) lists the covered problem types.

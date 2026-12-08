@@ -1,22 +1,20 @@
-# Command injection and untrusted code execution
+# Command injection and untrusted execution
 
-Trace user input to process calls, interpreters, object deserializers and builds. Distinguish unintended execution from an intentional code-execution feature with an inadequate boundary. Inspect actual process identity, arguments, environment, mounts, network and resource controls.
+Start when user data is passed to a more powerful interpreter, tool or execution environment. Determine whether the feature needs code execution at all, and what authority the actual process has.
 
-| Scenario | Problem to check |
+| Easy-to-miss situation | Questions to ask of the change |
 | --- | --- |
-| RCE-01 | Transcoding interpolates filenames/options into a shell or allows tool options with capabilities beyond the requested presets. |
-| RCE-02 | Git URLs/branches become options, special transports or helper configuration, even with argument-array invocation. |
-| RCE-03 | Download URLs or output names become shell syntax or curl options. |
-| RCE-04 | Archive creation interprets user filenames or glob results as shell/tool options. |
-| RCE-05 | Business formulas use eval/exec or a general interpreter with reachable host capabilities. |
-| RCE-06 | Uploaded project snapshots are passed to pickle or another executable object deserializer. |
-| RCE-07 | User YAML is parsed with trusted object constructors or executable tags before schema checks. |
-| RCE-08 | JavaScript transformations run in the host, a thread or a language context without an effective untrusted-code boundary. |
-| RCE-09 | Python exercises inherit host secrets/files/network or leave child processes running after cancellation. |
-| RCE-10 | Uploaded projects execute installation/build scripts in workers holding platform credentials or host control interfaces. |
+| A media feature exposes format or processing options | Are filenames/options interpolated into a shell? Can tool-specific options expand capabilities beyond the intended operation? |
+| A feature adds Git operations | Can URLs or branches be interpreted as options, special transports or helper configuration, even without a shell? |
+| A download uses a convenient command-line wrapper | Does a URL or output filename become command syntax or a program option? |
+| User-selected files are passed to an archiver | Can filenames or glob expansion be interpreted as executable options rather than file data? |
+| Business rules become editable formulas | Is a general evaluator used for a feature that only needs limited arithmetic and conditions? What objects or functions can expressions reach? |
+| An internal snapshot format gains a public upload path | Does restoring an object graph execute behavior before application validation? Has a trusted serializer been reused for untrusted input? |
+| A configuration parser is reused for user workflows | Are language-object constructors or executable tags enabled during parsing? |
+| Customers can write transformation functions | Is a thread or language context being mistaken for a security boundary? What host state remains reachable? |
+| A service runs user Python or similar code | Does the child inherit credentials, filesystem access or network access? Do cancellation and timeout leave descendants running? |
+| A platform installs/builds an uploaded project | Do dependency lifecycle and build scripts run with platform credentials, shared files or host control interfaces? |
 
-An argument array does not remove the called tool's option semantics. A timeout does not establish filesystem, credential or network isolation. A named sandbox or container must be assessed by its actual privileges and configuration; node:vm alone is not an untrusted-code security boundary.
-
-Report the execution path and accessible capabilities. Do not run uploaded code or suspicious payloads, install a sandbox, rewrite the execution architecture, or reject the user's feature on their behalf. When reviewing an existing implementation/handoff, distinguish a claimed isolation measure from evidence that it is configured.
+Inspect actual executable/argument handling, parser behavior, identity, environment, mounts and process/network controls. Argument arrays do not remove option semantics; ordinary subprocesses and language contexts do not establish full isolation. Report the reachable execution and authority. Do not execute suspicious code, design a replacement sandbox or reject the feature on the user's behalf.
 
 References: [OWASP command injection](https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html), [Node.js VM](https://nodejs.org/api/vm.html), [Python pickle](https://docs.python.org/3/library/pickle.html).

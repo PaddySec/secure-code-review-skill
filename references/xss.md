@@ -1,20 +1,20 @@
 # XSS
 
-Trace untrusted content to the browser context in which another user sees it. Inspect the actual renderer, library configuration, escaping, sanitization, URL interpretation and origin. Treat text, attributes, scripts, SVG and document previews as different contexts. Do not assume a suspicious string executes without a reachable browser sink.
+Start when previously inert data becomes markup, a link, a document or a browser message. Identify who supplies it, who later views it and which browser context interprets it.
 
-| Scenario | Problem to check |
+| Easy-to-miss situation | Questions to ask of the change |
 | --- | --- |
-| XSS-01 | SVG support permits active content through inline rendering or direct same-origin navigation; distinguish passive image embedding. |
-| XSS-02 | HTML/SVG preview uses an executable or same-origin frame/srcdoc path that can affect the application. |
-| XSS-03 | Rich-text messages trust editor-generated HTML; direct API submissions, live messages or historical replay reach unsafe rendering. |
-| XSS-04 | Markdown raw HTML, link protocols or plugin output execute in preview or published pages. |
-| XSS-05 | Search terms or stored excerpts become executable markup during highlighting or no-results rendering. |
-| XSS-06 | Query/hash values enter executable DOM through titles, form state or completion messages. |
-| XSS-07 | Server-rendered initialization data can break out of its HTML/script container despite safe ordinary text rendering. |
-| XSS-08 | Profile link labels or targets allow executable schemes or markup; escaping alone may not constrain URL meaning. |
-| XSS-09 | Uploaded CSV fields or errors execute in an administrator's HTML table or expanded-record view. |
-| XSS-10 | Preview windows accept untrusted postMessage sources or render message content as executable HTML. |
+| Image upload expands from raster formats to SVG | Is the new format treated like the old one although it can carry active content? How is it embedded, and what happens when the original file is opened directly? |
+| Download-only files gain inline preview | Does HTML/SVG execute with the application's origin or frame permissions? Does direct access bypass the preview boundary? |
+| Plain chat text gains rich formatting | Does the server trust the editor's output? Can direct API submissions or historical messages reach an unsafe HTML renderer? |
+| Markdown gains plugins or raw HTML | What happens to plugin output, link protocols and raw tags? Do preview and published pages process them differently? |
+| Search results gain highlighting | Are user text and trusted highlight tags mixed into one HTML string? What about the no-results message? |
+| A page uses query/hash values for UI state | Are these values assigned as text or interpreted as DOM/attributes? Does client-only routing bypass the assumed server checks? |
+| Server data is embedded for hydration | Is it safe for its script/data-container context, or only escaped for ordinary HTML text? Can input terminate that container? |
+| Text is turned into clickable links | Are both the label and the target's meaning constrained? Can a click invoke an executable protocol? |
+| Imported data is displayed in an admin table | Has “loaded from the database” been confused with trusted content? Can uploaded fields execute in a more privileged viewer's page? |
+| A preview starts receiving window messages | Are origin, source and schema checked? Even from an allowed sender, is user-authored content rendered as executable HTML? |
 
-Look for controls on every relevant rendering path and for transformations after sanitization. Database persistence, editor restrictions and framework branding do not make input trusted. Report the submitting identity, viewer context, trigger and resulting execution capability. Use existing evidence; do not add product warnings or rewrite renderers.
+Inspect actual renderer behavior, sanitization order, origin and response configuration. Do not infer execution from a string alone or trust framework branding alone. Report the input-to-browser-execution path supported by the code and available evidence.
 
 Reference: [OWASP XSS](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html).
