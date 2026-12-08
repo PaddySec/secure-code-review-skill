@@ -1,0 +1,13 @@
+{
+  "name": "secure-code-review-skill",
+  "displayName": "Secure Code Review Skill",
+  "description": "Read-only security review skill. Reports security issues in newly written code and associated artifacts.",
+  "author": {
+    "name": "PaddySec",
+    "url": "https://paddysec.com"
+  },
+  "homepage": "https://paddysec.com",
+  "repository": "https://github.com/PaddySec/secure-code-review-skill",
+  "license": "MIT",
+  "keywords": ["security", "code-review", "appsec", "agent-skills"]
+}

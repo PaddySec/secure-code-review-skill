@@ -1,0 +1,15 @@
+{
+  "name": "paddysec",
+  "description": "Security skills from PaddySec",
+  "owner": {
+    "name": "PaddySec",
+    "url": "https://paddysec.com"
+  },
+  "plugins": [
+    {
+      "name": "secure-code-review-skill",
+      "source": "./",
+      "description": "Read-only security review skill. Reports security issues in newly written code and associated artifacts."
+    }
+  ]
+}

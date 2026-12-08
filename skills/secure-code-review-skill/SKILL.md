@@ -1,9 +1,9 @@
 ---
-name: secure-code-skill
+name: secure-code-review-skill
 description: "Check newly written or modified code and associated artifacts for security issues. Use for security self-review or review of a diff, feature, build configuration, or publishing workflow. Read-only: identify and report problems without modifying code or providing a remediation plan."
 ---
 
-# Secure Code Skill
+# Secure Code Review Skill
 
 This skill is from [paddysec.com](https://paddysec.com).
 
